@@ -495,6 +495,26 @@ class AdvancedPatternCombiner {
 }
 
 class UnifiedPatternParser {
+    /**
+     * The transformer a bare '>' uses (2026-12-02): the base's own generator when the base is a single E(...),
+     * B(...), W(...) or D(...) (after any {accent} prefix), so E(1,8)>8 gains by Euclid and B(1,8)>8 by Barlow;
+     * Barlow ('B') for any other base. As UPIParser.cpp defaultTransformer, @enkerli/upi and mvane yard's core/upi.c.
+     */
+    static defaultTransformer(base) {
+        let s = String(base || "").trim();
+        if (s.startsWith("{") && s.indexOf("}") >= 0) s = s.slice(s.indexOf("}") + 1).trim();
+        if (s.length < 4 || s[1] !== "(" || !s.endsWith(")")) return "B";
+        let depth = 0;
+        for (let i = 0; i < s.length; i++) {
+            const c = s[i];
+            if (c === "(") depth++;
+            else if (c === ")") { if (--depth === 0 && i !== s.length - 1) return "B"; }
+            else if (depth === 0 && (c === "+" || c === "-")) return "B";
+        }
+        const g = s[0].toUpperCase();
+        return "EBWD".includes(g) ? g : "B";
+    }
+
     static parse(input) {
         const cleaned = input.trim();
         
@@ -848,11 +868,13 @@ class UnifiedPatternParser {
             return transformed;
         }
         
-        // Check for progressive transformer notation: patternB>target, patternW>target, patternE>target, patternD>target
-        const progressiveMatch = cleaned.match(/^(.+?)([BWED])>(\d+)$/i);
+        // Check for progressive transformer notation: patternB>target, patternW>target, patternE>target, patternD>target,
+        // or pattern>target (2026-12-02): no letter, the base's own generator's (E(1,8)>8 by Euclid, B(1,8)>8 by
+        // Barlow); Barlow for any other base. The C++ engine (UPIParser defaultTransformer) reads it the same way.
+        const progressiveMatch = cleaned.match(/^(.+?)([BWED])?>(\d+)$/i);
         if (progressiveMatch) {
             const basePatternStr = progressiveMatch[1].trim();
-            const transformerType = progressiveMatch[2].toUpperCase();
+            const transformerType = progressiveMatch[2] ? progressiveMatch[2].toUpperCase() : UnifiedPatternParser.defaultTransformer(basePatternStr);
             const targetOnsets = parseInt(progressiveMatch[3]);
             
             if (!isNaN(targetOnsets) && targetOnsets >= 0) {

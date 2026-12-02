@@ -176,6 +176,11 @@ int main()
     probeProgressive ("E(1,8)>8", 10);
     probeProgressive ("B(1,17)>17", 8);
     probeProgressive ("E(8,8)>1", 9);
+    // (2026-12-02) a bare '>' follows the base's own generator: E() by Euclid; an explicit letter wins; any other
+    // base (digits, polygons) by Barlow as before
+    probeProgressive ("E(1,8)B>8", 10);
+    probeProgressive ("{100}E(1,8)>8", 9);
+    probeProgressive ("10000000>4", 5);
     probeProgressive ("W(1,13)>13", 6);
     probeProgressive ("D(1,9)>9", 6);
 

@@ -41,6 +41,40 @@ static bool isDotDashMorse(const juce::String& input)
     return t.isNotEmpty() && t.removeCharacters(" ").containsOnly(".-");
 }
 
+
+// The transformer a bare '>' uses (2026-12-02): the base's own generator when the base is a single
+// E(...), B(...), W(...) or D(...) (after any {accent} prefix): E(1,8)>8 gains by Euclid, B(1,8)>8 by
+// Barlow, W(...) by Wolrab, D(...) by Dilcue. Any other base (digits, polygons, combinations...): Barlow,
+// as before. music-suite packages/upi progressive.js and mvane yard core/upi.c read it the same way.
+static char defaultTransformer (const juce::String& base)
+{
+    auto s = base.trim();
+    if (s.startsWithChar ('{'))
+    {
+        const int close = s.indexOfChar ('}');
+        if (close >= 0)
+            s = s.substring (close + 1).trim();
+    }
+    if (s.length() < 4 || s[1] != '(' || ! s.endsWithChar (')'))
+        return 'b';
+    int depth = 0;
+    for (int i = 0; i < s.length(); ++i)
+    {
+        const auto c = s[i];
+        if (c == '(')
+            ++depth;
+        else if (c == ')')
+        {
+            if (--depth == 0 && i != s.length() - 1)
+                return 'b';                     // (more than one call: a combination)
+        }
+        else if (depth == 0 && (c == '+' || c == '-'))
+            return 'b';
+    }
+    const auto g = juce::CharacterFunctions::toLowerCase (s[0]);
+    return (g == 'e' || g == 'b' || g == 'w' || g == 'd') ? (char) g : 'b';
+}
+
 UPIParser::ParseResult UPIParser::parse(const juce::String& input, ProgressiveTransformState& progressive)
 {
     if (input.trim().isEmpty())
@@ -569,8 +603,10 @@ UPIParser::ParseResult UPIParser::parsePattern(const juce::String& input, Progre
             
             
             
-            // Extract transformer type (B, W, E, D) and remove it from base pattern
-            char transformerType = 'b'; // Default to Barlow
+            // Extract transformer type (B, W, E, D) and remove it from base pattern.
+            // No letter (2026-12-02): the base's own generator's, so E(1,8)>8 gains by Euclid
+            // and B(1,8)>8 by Barlow; Barlow for any other base (defaultTransformer).
+            char transformerType = 0;
             if (basePattern.length() > 1)
             {
                 char lastChar = basePattern[basePattern.length() - 1];
@@ -586,6 +622,8 @@ UPIParser::ParseResult UPIParser::parsePattern(const juce::String& input, Progre
                     basePattern = basePattern.dropLastCharacters(1);
                 }
             }
+            if (transformerType == 0)
+                transformerType = defaultTransformer (basePattern);
             
             
             

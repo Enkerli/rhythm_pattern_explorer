@@ -3,6 +3,11 @@
 ## Overview
 This document provides comprehensive test results for implementing progressive transformations in the Rhythm Pattern Explorer plugin. It compares all 8 progressive transformations with the webapp implementation to ensure accurate plugin behavior.
 
+## Without a letter (2026-12-02)
+`pattern>N` with no transformer letter uses the base's own generator: `E(1,8)>8` gains an onset a trigger by
+Euclid, `B(1,8)>8` by Barlow, `W(...)>N` by Wolrab, `D(...)>N` by Dilcue. Any other base (digits, a polygon, a
+combination) goes by Barlow, as every bare `>` did before. A letter before `>` always wins: `E(1,8)B>8` is Barlow.
+
 ## Test Patterns
 
 ### 1. E(8,8)B>1 - Barlow Concentration: 8 to 1 onsets
