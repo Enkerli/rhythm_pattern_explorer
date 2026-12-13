@@ -32,6 +32,7 @@ private:
     void sendTransport();
     void sendEngineState();   // the engine's actual pattern + accents (display = audio)
     void sendPolyState();     // per-lane live step, for the poly panel's playhead
+    void sendKeptHits (double secs);   // Keep: what the engine played in the last `secs`
 
     static std::optional<juce::WebBrowserComponent::Resource> provideResource (const juce::String& path);
     static juce::WebBrowserComponent::Options buildOptions (SerpeEditor* owner);

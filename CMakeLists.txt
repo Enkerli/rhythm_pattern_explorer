@@ -81,6 +81,8 @@ target_sources(Serpe PRIVATE
     Source/Managers/SceneManager.h
     Source/Platform/PluginProcessor.h
     Source/WebUI/SerpeEditor.h
+    Source/Takes/HitMemory.h
+    Source/Takes/TakeWriter.h
     Source/Platform/PlatformSpecific.h
     Source/Platform/DebugConfig.h
 )
@@ -438,6 +440,26 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             juce::juce_recommended_config_flags
             juce::juce_recommended_warning_flags)
     add_test(NAME poly_conformance COMMAND serpe_poly_conformance)
+
+    # ── Keep (music-suite docs/SERPE_KEEP.md) ────────────────────────────────
+    # The hit memory the engine writes on the audio thread (no torn entries
+    # under a live writer) and the writer that puts a take's files where the
+    # suite looks (names checked, nothing replaced). Header-only, juce_core.
+    juce_add_console_app(serpe_keep_tests PRODUCT_NAME "serpe_keep_tests")
+    target_sources(serpe_keep_tests PRIVATE Source/Tests/KeepTests.cpp)
+    target_compile_definitions(serpe_keep_tests PRIVATE JUCE_USE_CURL=0)
+    juce_generate_juce_header(serpe_keep_tests)
+    target_include_directories(serpe_keep_tests PRIVATE Source/Takes Source/Tests)
+    target_link_libraries(serpe_keep_tests
+        PRIVATE
+            juce::juce_core
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags)
+    add_test(NAME keep_tests COMMAND serpe_keep_tests)
+
+    add_custom_command(TARGET Serpe POST_BUILD
+        COMMAND serpe_keep_tests
+        COMMENT "Keep: hit memory and take writer")
 
     add_custom_command(TARGET Serpe POST_BUILD
         COMMAND serpe_poly_conformance
