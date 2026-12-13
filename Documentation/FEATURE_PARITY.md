@@ -14,7 +14,7 @@ app, with its status in the new React WebView UI.
 
 > **Columns, as of 2026-07-27.** "Webapp" and "New UI" were separate
 > implementations when this ledger was written. They are now the SAME code:
-> `@enkerli/upi` in the music-suite monorepo, which the standalone webapp, the
+> `@enkerli/upi` in the mtilt-suite monorepo, which the standalone webapp, the
 > plugin's WebView UI, and `msuite upi` all import. Read the two columns as one
 > — "the shared JS engine" — except where a row says otherwise.
 >
@@ -237,7 +237,7 @@ Mark items here as they land; this file — not the design doc — is the scope.
   Progressive section's **Advance cycle** button re-sends instead of local-JS
   rotating whenever the field carries engine notation (`|`, `>`, or a numeric
   `%`/`+`/`*` tail); the slider-driven local model is unchanged (webapp parity).
-  UI change only (music-suite `apps/serpe/main.jsx`); no C++ touched. Ladder:
+  UI change only (mtilt-suite `apps/serpe/main.jsx`); no C++ touched. Ladder:
   monorepo 847 tests, macOS build, **auval PASS**, **pluginval 8 s10 zero
   failures (VST3)**, standalone WKWebView smoke clean, webapp browser smoke
   clean (Enter = no-op re-parse, `0x94:8` = tresillo d73). **Pending device

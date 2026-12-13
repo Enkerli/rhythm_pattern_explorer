@@ -1,7 +1,7 @@
 # Serpe — design handoff
 
 A brief for a **Claude Design** run: redesign **all versions of Serpe** into one
-coherent UI that matches the rest of the Enkerli music suite, and that brings
+coherent UI that matches the rest of the MTILT Suite, and that brings
 together every feature currently split between the web app and the plugin.
 
 This document is self-contained — you don't need the repo to understand the
@@ -11,7 +11,7 @@ scope — but it points to concrete reference files where they help.
 
 ## 1. What Serpe is
 
-Serpe is the **rhythm stage** of the music suite: a tool for **generating,
+Serpe is the **rhythm stage** of the MTILT Suite: a tool for **generating,
 transforming, analysing, and playing rhythmic onset patterns**. You describe a
 pattern in a compact text notation (or build it with generators), see it on a
 circle/step view, analyse its structure (Euclidean evenness, Barlow
@@ -170,7 +170,7 @@ in brief:
   lengthening, **scenes** with `|`.
 
 (The full grammar lives in `Source/Core/UPIParser.*`; the cross-language
-codec convention is in music-suite `CONVENTIONS.md`.)
+codec convention is in mtilt-suite `CONVENTIONS.md`.)
 
 ---
 
@@ -207,5 +207,5 @@ current-spec app-icon set** for both the standalone app and the AUv3 extension:
 - Serpe's current web app (feature reference): `WebApp/app/` (notably
   `pattern-analysis.js`, `pattern-processing.js`, `sequencer-visual.js`,
   `pattern-exploration.js`).
-- Notation + conventions: `Source/Core/UPIParser.*`, music-suite `CONVENTIONS.md`.
+- Notation + conventions: `Source/Core/UPIParser.*`, mtilt-suite `CONVENTIONS.md`.
 - Icon motif: `~/Desktop/music-suite/docs/assets/icons/serpe.svg`.
