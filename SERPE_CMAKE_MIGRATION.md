@@ -66,4 +66,4 @@ build system and the UI shell change).
 - Full plugin build (AU/VST3/Standalone, iOS AUv3) + auval + host smoke test —
   the maintainer's Xcode/signing workflow. Checkpoint here each milestone.
 
-See the `serpe-webapp-plugin-parity` memory and CONVENTIONS.md (music-suite).
+See the `serpe-webapp-plugin-parity` memory and CONVENTIONS.md (mtilt-suite).
