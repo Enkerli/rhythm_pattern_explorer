@@ -83,7 +83,7 @@ suite-wide.
 **Canonical token sources to read and reuse (don't reinvent):**
 - `~/Desktop/PitchFold/Source/WebUI/design/tokens.jsx` — the React token set
   (PAPER / PAPER_DARK, LANES, SCALES) and `design/ui-primitives.jsx`.
-- `~/Desktop/music-suite/packages/ui` — the suite's `--es-*` CSS tokens
+- `../mtilt-suite/packages/ui` — the suite's `--es-*` CSS tokens
   ("paper & ink") used by all the web apps, plus `components.css`.
 - **PitchFold is the gold-standard sibling** — its WebUI is the closest target
   for what Serpe's should become. Emulate its structure, density, and feel.
@@ -101,7 +101,7 @@ Type: a warm serif for display (Domine) + a clean sans for UI (Inter Tight);
 a casual hand (Caveat) is used sparingly for annotations in the suite.
 
 The existing Serpe motif (keep it): the **E(5,8) Euclidean polygon** inscribed
-in a circle — see `~/Desktop/music-suite/docs/assets/icons/serpe.svg`.
+in a circle — see `../mtilt-suite/docs/assets/icons/serpe.svg`.
 
 ---
 
@@ -203,9 +203,9 @@ current-spec app-icon set** for both the standalone app and the AUv3 extension:
 ### Reference files
 - Sibling to emulate: `~/Desktop/PitchFold/Source/WebUI/` (esp. `design/`,
   `main.jsx`, `juce-bridge.js`).
-- Suite tokens: `~/Desktop/music-suite/packages/ui`.
+- Suite tokens: `../mtilt-suite/packages/ui`.
 - Serpe's current web app (feature reference): `WebApp/app/` (notably
   `pattern-analysis.js`, `pattern-processing.js`, `sequencer-visual.js`,
   `pattern-exploration.js`).
 - Notation + conventions: `Source/Core/UPIParser.*`, mtilt-suite `CONVENTIONS.md`.
-- Icon motif: `~/Desktop/music-suite/docs/assets/icons/serpe.svg`.
+- Icon motif: `../mtilt-suite/docs/assets/icons/serpe.svg`.

@@ -462,7 +462,7 @@ int main (int argc, char** argv)
     juce::File outDir = argc > 1
         ? juce::File (juce::String (argv[1]))
         : juce::File::getSpecialLocation (juce::File::userHomeDirectory)
-              .getChildFile ("Documents/Coding/music-suite/scratch/dataflow");
+              .getChildFile ("Documents/Coding/mtilt-suite/scratch/dataflow");
     outDir.createDirectory();
 
     const std::vector<Session> sessions {

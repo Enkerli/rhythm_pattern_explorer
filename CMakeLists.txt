@@ -94,26 +94,26 @@ target_include_directories(Serpe PRIVATE
 # static source consumed directly. One generated output + static inputs avoids
 # the Xcode build-graph cycle that multi-output custom commands trigger.
 #
-# The WebUI *source* lives in the music-suite monorepo (apps/serpe) — single
+# The WebUI *source* lives in the mtilt-suite monorepo (apps/serpe) — single
 # source shared with the standalone webapp; only the C++ editor (SerpeEditor.*)
 # stays here in Source/WebUI. Default to the maintainer's sibling checkout; if
 # your layout differs, set SERPE_WEBUI_DIR in webui.local.cmake (gitignored).
 # esbuild + react resolve from the monorepo's hoisted node_modules, so the
 # monorepo must be checked out and `npm install`ed for the plugin build.
-set(SERPE_WEBUI_DIR "${CMAKE_SOURCE_DIR}/../music-suite/apps/serpe"
-    CACHE PATH "Path to the Serpe WebUI source (music-suite/apps/serpe)")
+set(SERPE_WEBUI_DIR "${CMAKE_SOURCE_DIR}/../mtilt-suite/apps/serpe"
+    CACHE PATH "Path to the Serpe WebUI source (mtilt-suite/apps/serpe)")
 include("${CMAKE_CURRENT_SOURCE_DIR}/webui.local.cmake" OPTIONAL)
-# The default above assumes music-suite is a SIBLING checkout. Before failing,
+# The default above assumes mtilt-suite is a SIBLING checkout. Before failing,
 # probe the other supported layouts: this repo nested INSIDE the monorepo
-# (…/music-suite/Serpe), a sibling named mtilt-suite (the repo's name
-# since its rename), and an MTILT_SUITE or MUSIC_SUITE environment variable
+# (…/mtilt-suite/Serpe), a sibling still named music-suite (the folder's
+# name before the rename), and an MTILT_SUITE or MUSIC_SUITE environment variable
 # pointing at the monorepo checkout. webui.local.cmake still wins when present.
 if(NOT EXISTS "${SERPE_WEBUI_DIR}/main.jsx")
-    foreach(_webui_cand "${CMAKE_SOURCE_DIR}/../apps/serpe" "${CMAKE_SOURCE_DIR}/../mtilt-suite/apps/serpe"
+    foreach(_webui_cand "${CMAKE_SOURCE_DIR}/../apps/serpe" "${CMAKE_SOURCE_DIR}/../music-suite/apps/serpe"
             "$ENV{MTILT_SUITE}/apps/serpe" "$ENV{MUSIC_SUITE}/apps/serpe")
         if(EXISTS "${_webui_cand}/main.jsx")
             set(SERPE_WEBUI_DIR "${_webui_cand}" CACHE PATH
-                "Path to the Serpe WebUI source (music-suite/apps/serpe)" FORCE)
+                "Path to the Serpe WebUI source (mtilt-suite/apps/serpe)" FORCE)
             message(STATUS "Serpe WebUI: found at ${_webui_cand}")
             break()
         endif()
@@ -125,8 +125,8 @@ set(WEBUI_BUILD "${CMAKE_CURRENT_BINARY_DIR}/webui")
 if(NOT EXISTS "${WEBUI_DIR}/main.jsx")
     message(FATAL_ERROR
         "Serpe WebUI source not found at ${WEBUI_DIR}. The WebUI now lives in the "
-        "music-suite monorepo (apps/serpe). Check out music-suite next to this repo, "
-        "or set SERPE_WEBUI_DIR in webui.local.cmake, or export MTILT_SUITE=/path/to/the/checkout. Layouts probed automatically: sibling checkout (../music-suite or ../mtilt-suite) and this repo nested inside the monorepo (../apps/serpe) (see webui.local.cmake.example).")
+        "mtilt-suite monorepo (apps/serpe). Check out mtilt-suite next to this repo, "
+        "or set SERPE_WEBUI_DIR in webui.local.cmake, or export MTILT_SUITE=/path/to/the/checkout. Layouts probed automatically: sibling checkout (../mtilt-suite or ../music-suite) and this repo nested inside the monorepo (../apps/serpe) (see webui.local.cmake.example).")
 endif()
 
 find_program(NPXCMD npx)
@@ -330,12 +330,12 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             juce::juce_recommended_config_flags
             juce::juce_recommended_warning_flags)
 
-    # ── Headless dataflow probe (music-suite docs/DATAFLOW_AUDIT.md) ─────────
+    # ── Headless dataflow probe (mtilt-suite docs/DATAFLOW_AUDIT.md) ─────────
     # Drives the REAL processor offline and writes a trace + the MIDI it made,
     # the way Vane's RenderProbe turns a subjective report into numbers. Links
     # the plugin's shared-code target, so it exercises the same code the DAW
     # loads — not a reimplementation of it.
-    # ── Headless dataflow probe (music-suite docs/DATAFLOW_AUDIT.md) ─────────
+    # ── Headless dataflow probe (mtilt-suite docs/DATAFLOW_AUDIT.md) ─────────
     # Compiles the ENGINE sources with JUCE_WEB_BROWSER=0. That flag is what
     # guards juce_gui_extra's GTK/WebKit includes on Linux
     # ((JUCE_LINUX || JUCE_BSD) && JUCE_WEB_BROWSER), so with it off the probe
@@ -396,7 +396,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
     target_link_libraries(serpe_poly_precedence PRIVATE juce::juce_core juce::juce_data_structures
         juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
 
-    # ── Microtiming conformance (music-suite docs/SERPE_RECOVERY.md) ─────────
+    # ── Microtiming conformance (mtilt-suite docs/SERPE_RECOVERY.md) ─────────
     # Locks Microtiming.h to the webapp's microtiming.js, vector for vector —
     # push/pull is felt, and a plugin that leans differently from the browser
     # is a bug nobody can describe. Header-only + no JUCE deps beyond core.
@@ -412,7 +412,7 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
             juce::juce_recommended_config_flags
             juce::juce_recommended_warning_flags)
 
-    # ── Poly-lane conformance (music-suite docs/SERPE_POLY.md §8 milestone 1) ──
+    # ── Poly-lane conformance (mtilt-suite docs/SERPE_POLY.md §8 milestone 1) ──
     # Locks PolyParser (lane splitting, labels, offsets, lcm) to the same
     # vectors the webapp's parsePolyUPI is tested against. PolyParser calls
     # UPIParser::parse() per lane, so this app needs the full mono parser
