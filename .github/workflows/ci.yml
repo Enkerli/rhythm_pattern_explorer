@@ -7,7 +7,7 @@ on:
 jobs:
   build:
     uses: Enkerli/enkerli-juce/.github/workflows/build-plugin.yml@main
-    # FOR THIS BRANCH ONLY: Keep's page side is on mtilt-suite's serpe/keep-takes
+    # FOR THIS BRANCH ONLY: Keep's page side is on mtilt-suite's claude/project-thread-ok2bw5
     # until that merges. Take these two lines out before merging into main.
     with:
-      music-suite-ref: serpe/keep-takes
+      music-suite-ref: claude/project-thread-ok2bw5
