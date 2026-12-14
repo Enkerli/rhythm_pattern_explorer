@@ -289,6 +289,9 @@ bool SerpeAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) co
 
 void SerpeAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
+    // Keep's clock for this block's hits (see rememberHit). Read once, used only to stamp the log.
+    blockStartMs = juce::Time::getMillisecondCounterHiRes();
+
     // CRITICAL DEBUG: Track processBlock calls to detect multiple instances
     static int processBlockCallCount = 0;
     processBlockCallCount++;
@@ -1301,9 +1304,26 @@ void SerpeAudioProcessor::triggerNote(juce::MidiBuffer& midiBuffer, int samplePo
     
     // Debug counter for UI display
     debugTriggerCount++;
-    
+
+    // Keep remembers it (mono is lane -1, on channel 1).
+    rememberHit(samplePosition, -1, noteNumber, 1, velocity, isAccented && hasAccentPattern, noteDuration);
+
     // Add note to tracking system for proper duration management
     addActiveNote(noteNumber, noteDuration);
+}
+
+void SerpeAudioProcessor::rememberHit(int samplePosition, int lane, int note, int channel, float velocity, bool accent, int lengthSamples) noexcept
+{
+    const double sr = currentSampleRate > 0.0 ? currentSampleRate : 44100.0;
+    serpe::KeptHit h;
+    h.ms       = blockStartMs + 1000.0 * samplePosition / sr;
+    h.lane     = lane;
+    h.note     = note;
+    h.channel  = channel;
+    h.velocity = juce::jlimit(1, 127, juce::roundToInt(velocity * 127.0f));
+    h.accent   = accent;
+    h.lengthMs = juce::roundToInt(1000.0 * lengthSamples / sr);
+    hitMemory.remember(h);
 }
 
 void SerpeAudioProcessor::addActiveNote(int noteNumber, int duration, int channel)
@@ -1705,6 +1725,7 @@ void SerpeAudioProcessor::triggerPolyNote(juce::MidiBuffer& midiBuffer, int samp
 
     int noteDuration = static_cast<int>(samplesPerStep * 0.8);
     if (noteDuration < 2048) noteDuration = 2048;
+    rememberHit(finalPosition, laneIndex, noteNumber, channel, velocity, isAccented, noteDuration);
     addActiveNote(noteNumber, noteDuration, channel);
 }
 
