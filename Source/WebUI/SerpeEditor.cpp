@@ -1,4 +1,5 @@
 #include "SerpeEditor.h"
+#include "../Takes/TakeWriter.h"
 #include <BinaryDataWebUI.h>
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -127,6 +128,47 @@ juce::WebBrowserComponent::Options SerpeEditor::buildOptions (SerpeEditor* owner
             owner->proc.toggleAccentAtStep (static_cast<int> (args[0]["step"]));
             juce::Component::SafePointer<SerpeEditor> safe (owner);
             juce::MessageManager::callAsync ([safe] { if (safe) safe->sendEngineState(); });
+        })
+
+        // Keep (music-suite docs/SERPE_KEEP.md). The page asks for what the engine
+        // played; it builds the take from that and its own memory of the patterns
+        // and taps (keep.js, as in the web version), then sends the files back to
+        // be written where the suite looks (Takes/TakeWriter.h).
+        .withEventListener ("keepAsk", [owner] (const Array<var>& args)
+        {
+            const double secs = args.isEmpty() ? 130.0
+                : juce::jlimit (1.0, 600.0, static_cast<double> (args[0].getProperty ("secs", 130.0)));
+            juce::Component::SafePointer<SerpeEditor> safe (owner);
+            juce::MessageManager::callAsync ([safe, secs] { if (safe) safe->sendKeptHits (secs); });
+        })
+
+        .withEventListener ("keepWrite", [owner] (const Array<var>& args)
+        {
+            if (args.isEmpty()) return;
+            const auto files = args[0].getProperty ("files", {});
+            juce::Component::SafePointer<SerpeEditor> safe (owner);
+            juce::MessageManager::callAsync ([safe, files]
+            {
+                if (safe == nullptr) return;
+                const auto w = serpe::takes::write (files);
+                safe->webView.emitEventIfBrowserIsVisible ("keepWritten", makeObj ({
+                    { "ok",     w.ok },
+                    { "error",  w.error },
+                    { "folder", w.ok ? w.folder.getFullPathName() : juce::String() },
+                    { "title",  w.title },
+                    { "items",  w.items },
+                }));
+            });
+        })
+
+        // Show a kept take's folder in the Finder (or the system's file manager).
+        // Only a folder inside Serpe's takes folder, so the page can't point it elsewhere.
+        .withEventListener ("keepReveal", [] (const Array<var>& args)
+        {
+            if (args.isEmpty()) return;
+            const juce::File d (args[0].getProperty ("folder", "").toString());
+            if (d.isDirectory() && d.getParentDirectory() == serpe::takes::serpeTakesDir())
+                d.revealToUser();
         })
 
         // Parameter change in actual domain — C++ normalises and notifies host.
@@ -260,6 +302,22 @@ void SerpeEditor::sendTransport()
         { "step",         step },           // drives the UI playhead (-1 when stopped)
         { "accentOffset", accentOffset },   // precesses the displayed accents
         { "hostSync",     hostSync },
+    }));
+}
+
+// ── Keep: what the engine played, for the page to build a take from ───────────
+
+// Each hit is [ms, lane, note, channel, velocity, accent, lengthMs], with ms on the
+// same clock as `now`, which the page lines up with its own performance.now().
+void SerpeEditor::sendKeptHits (double secs)
+{
+    const double now = juce::Time::getMillisecondCounterHiRes();
+    juce::Array<juce::var> hits;
+    for (const auto& h : proc.getHitMemory().recall (now - secs * 1000.0))
+        hits.add (juce::var (juce::Array<juce::var> { h.ms, h.lane, h.note, h.channel, h.velocity, h.accent, h.lengthMs }));
+    webView.emitEventIfBrowserIsVisible ("keepHits", makeObj ({
+        { "now",  now },
+        { "hits", juce::var (hits) },
     }));
 }
 

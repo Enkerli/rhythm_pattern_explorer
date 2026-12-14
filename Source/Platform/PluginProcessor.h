@@ -18,6 +18,7 @@
 #include "../Managers/SceneManager.h"
 #include "../Managers/PresetManager.h"
 #include "PlatformSpecific.h"
+#include "../Takes/HitMemory.h"
 #include <atomic>
 #include <array>
 #include "../Core/Microtiming.h"
@@ -184,6 +185,10 @@ public:
     // UPI pattern input methods
     void setUPIInput(const juce::String& upiPattern);
     juce::String getUPIInput() const { return currentUPIInput; }
+
+    // Keep (music-suite docs/SERPE_KEEP.md): every note-on the engine plays is
+    // remembered here, so the page can turn the last stretch into a take.
+    const serpe::HitMemory& getHitMemory() const { return hitMemory; }
     juce::String getCurrentUPIInput() const { return currentUPIInput; } // Alias for compatibility
     void parseAndApplyUPI(const juce::String& upiPattern, bool resetAccentPosition = true);
     void applyCurrentScenePattern();
@@ -625,6 +630,15 @@ private:
     void updateTiming();
     void processStep(juce::MidiBuffer& midiBuffer, int samplePosition, int stepToProcess);
     void triggerNote(juce::MidiBuffer& midiBuffer, int samplePosition, bool isAccented = false);
+
+    // Keep's memory of what was played. Written on the audio thread only, as a
+    // log: nothing in the engine reads it back, so it is no clock or counter in
+    // the CLAUDE.md sense. blockStartMs is when the current block began, on
+    // getMillisecondCounterHiRes()'s clock, so a hit at sample N is stamped
+    // blockStartMs + N / sampleRate.
+    serpe::HitMemory hitMemory;
+    double blockStartMs = 0.0;
+    void rememberHit (int samplePosition, int lane, int note, int channel, float velocity, bool accent, int lengthSamples) noexcept;
     void syncBPMWithHost(const juce::AudioPlayHead::CurrentPositionInfo& posInfo);
     void syncPositionWithHost(const juce::AudioPlayHead::CurrentPositionInfo& posInfo);
     void checkMidiInputForTriggers(juce::MidiBuffer& midiMessages);
