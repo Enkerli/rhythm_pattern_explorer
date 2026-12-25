@@ -384,7 +384,12 @@ Based on extensive research in:
 
 ## License
 
-[License information to be added]
+Serpe's own code is public domain: CC0-1.0 ([LICENSE](LICENSE)).
+The plugins and apps built from it also contain JUCE 9, which the suite
+uses under the AGPLv3 (so each such build as a whole is AGPLv3, with its
+source public), and other people's code under its own licences (the CLAP and VST3 SDKs, and what JUCE bundles). The suite's
+installers carry their notices in a `LICENCES.txt`; the suite-wide overview,
+public-domain material included, is at <https://mtilt.ca/doc.html?p=licences>.
 
 ---
 
